@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة إدارة متجر ماريو</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e63946;
+            --primary-dark: #c1121f;
+            --secondary: #1d3557;
+            --accent: #f4a261;
+            --success: #2a9d8f;
+            --danger: #e63946;
+            --light: #f1faee;
+            --white: #ffffff;
+            --dark: #1d3557;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background: #f5f7fa; color: var(--dark); }
+        
+        .admin-wrapper { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px; background: linear-gradient(180deg, var(--secondary) 0%, #0a0a1a 100%);
+            color: white; position: fixed; right: 0; top: 0; height: 100vh; z-index: 1000;
+            transition: var(--transition); overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 25px 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; gap: 15px;
+        }
+        .sidebar-logo {
+            width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+        }
+        .sidebar-title { font-size: 1.2rem; font-weight: 700; }
+        .sidebar-menu { padding: 20px 0; list-style: none; }
+        .sidebar-menu a {
+            display: flex; align-items: center; gap: 15px; padding: 14px 25px;
+            color: rgba(255,255,255,0.7); text-decoration: none; transition: var(--transition);
+            font-weight: 600; font-size: 0.95rem;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            color: white; background: rgba(255,255,255,0.05);
+        }
+        .sidebar-menu i { font-size: 1.1rem; width: 24px; text-align: center; }
+        
+        /* Main Content */
+        .main-content { flex: 1; margin-right: 280px; transition: var(--transition); min-height: 100vh; }
+        
+        .top-header {
+            background: white; padding: 15px 30px; display: flex; justify-content: space-between;
+            align-items: center; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100;
+        }
+        .breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+        .breadcrumb a { color: var(--gray); text-decoration: none; }
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+        .header-btn {
+            position: relative; background: none; border: none; font-size: 1.2rem; color: var(--gray);
+            cursor: pointer; padding: 8px; border-radius: 10px; width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .header-btn:hover { background: var(--light-gray); color: var(--primary); }
+        
+        .content-area { padding: 30px; }
+        
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; margin-bottom: 30px; }
+        .stat-card {
+            background: white; border-radius: 20px; padding: 25px; box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+        .stat-icon {
+            width: 55px; height: 55px; border-radius: 15px; display: flex; align-items: center;
+            justify-content: center; font-size: 1.5rem; margin-bottom: 15px;
+        }
+        .stat-icon.blue { background: linear-gradient(135deg, #e3f2fd, #bbdefb); color: #1976d2; }
+        .stat-icon.green { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); color: #388e3c; }
+        .stat-icon.orange { background: linear-gradient(135deg, #fff3e0, #ffe0b2); color: #f57c00; }
+        .stat-icon.red { background: linear-gradient(135deg, #ffebee, #ffcdd2); color: #d32f2f; }
+        .stat-value { font-size: 2rem; font-weight: 900; color: var(--dark); margin-bottom: 5px; }
+        .stat-label { font-size: 0.9rem; color: var(--gray); font-weight: 600; }
+        
+        /* Tables */
+        .table-card { background: white; border-radius: 20px; padding: 25px; box-shadow: var(--shadow); margin-bottom: 25px; }
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .table-header h3 { font-size: 1.2rem; color: var(--dark); }
+        
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px;
+            text-decoration: none; font-weight: 700; transition: var(--transition); border: none;
+            cursor: pointer; font-family: 'Cairo'; font-size: 0.9rem;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(230, 57, 70, 0.4); }
+        .btn-secondary { background: var(--light-gray); color: var(--dark); }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            text-align: right; padding: 15px; font-size: 0.85rem; font-weight: 700; color: var(--gray);
+            border-bottom: 2px solid var(--light-gray);
+        }
+        tbody td { padding: 15px; border-bottom: 1px solid var(--light-gray); font-size: 0.9rem; }
+        tbody tr:hover { background: #f8f9fa; }
+        
+        .product-cell { display: flex; align-items: center; gap: 12px; }
+        .product-img {
+            width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--gray);
+        }
+        .product-info h4 { font-size: 0.95rem; font-weight: 700; color: var(--dark); }
+        .product-info p { font-size: 0.8rem; color: var(--gray); }
+        
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+            border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+        }
+        .status-badge.active { background: #e8f5e9; color: #388e3c; }
+        .status-badge.pending { background: #fff3e0; color: #f57c00; }
+        .status-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+        
+        .table-actions-cell { display: flex; gap: 8px; }
+        .action-btn-table {
+            width: 35px; height: 35px; border-radius: 10px; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: var(--transition); font-size: 0.9rem;
+        }
+        .action-btn-table.edit { background: #e3f2fd; color: #1976d2; }
+        .action-btn-table.delete { background: #ffebee; color: #d32f2f; }
+        .action-btn-table:hover { transform: scale(1.1); }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6);
+            z-index: 2000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: var(--transition);
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: white; border-radius: 25px; max-width: 700px; width: 90%; max-height: 90vh;
+            overflow-y: auto; transform: scale(0.9) translateY(30px); transition: var(--transition);
+        }
+        .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+        .modal-header {
+            padding: 25px 30px; border-bottom: 1px solid var(--light-gray);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h2 { font-size: 1.4rem; color: var(--dark); }
+        .modal-close {
+            width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--light-gray);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .modal-close:hover { background: var(--danger); color: white; transform: rotate(90deg); }
+        .modal-body { padding: 30px; }
+        .modal-footer { padding: 20px 30px; border-top: 1px solid var(--light-gray); display: flex; justify-content: flex-end; gap: 12px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--dark); font-size: 0.95rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 14px 18px; border: 2px solid var(--light-gray); border-radius: 12px;
+            font-family: 'Cairo'; font-size: 0.95rem; transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.1);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        /* Toast */
+        .toast-container {
+            position: fixed; bottom: 30px; left: 30px; z-index: 3000;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            background: white; padding: 16px 24px; border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15); display: flex; align-items: center;
+            gap: 12px; font-weight: 600; font-size: 0.95rem; transform: translateX(-100px);
+            opacity: 0; transition: var(--transition); border-right: 4px solid;
+        }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast.success { border-color: var(--success); color: var(--success); }
+        .toast.error { border-color: var(--danger); color: var(--danger); }
+        .toast i { font-size: 1.3rem; }
+        
+        /* Search */
+        .search-bar { position: relative; margin-bottom: 25px; }
+        .search-bar input {
+            width: 100%; padding: 14px 50px 14px 20px; border: 2px solid var(--light-gray);
+            border-radius: 15px; font-family: 'Cairo'; font-size: 1rem;
+        }
+        .search-bar input:focus { outline: none; border-color: var(--primary); }
+        .search-bar i { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--gray); }
+        
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 80px; }
+            .sidebar .sidebar-title, .sidebar .sidebar-menu span { display: none; }
+            .main-content { margin-right: 80px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo"><i class="fas fa-pencil-alt"></i></div>
+                <div class="sidebar-title">متجر ماريو</div>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" onclick="showPage('dashboard')"><i class="fas fa-chart-line"></i><span>لوحة التحكم</span></a></li>
+                <li><a href="#" onclick="showPage('products')"><i class="fas fa-box"></i><span>المنتجات</span></a></li>
+                <li><a href="#" onclick="showPage('orders')"><i class="fas fa-shopping-bag"></i><span>الطلبات</span></a></li>
+                <li><a href="#" onclick="showPage('customers')"><i class="fas fa-users"></i><span>العملاء</span></a></li>
+                <li><a href="#" onclick="showPage('settings')"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="breadcrumb">
+                    <a href="#">الرئيسية</a>
+                    <i class="fas fa-chevron-left"></i>
+                    <span id="pageTitle">لوحة التحكم</span>
+                </div>
+                <div class="header-actions">
+                    <a href="mario-shop.html" class="header-btn" title="العودة للمتجر">
+                        <i class="fas fa-store"></i>
+                    </a>
+                    <button class="header-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Dashboard -->
+                <div class="page-section active" id="dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue"><i class="fas fa-shopping-cart"></i></div>
+                            <div class="stat-value" id="totalOrders">0</div>
+                            <div class="stat-label">إجمالي الطلبات</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green"><i class="fas fa-money-bill-wave"></i></div>
+                            <div class="stat-value" id="totalRevenue">0</div>
+                            <div class="stat-label">إجمالي المبيعات (د.ع)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orange"><i class="fas fa-users"></i></div>
+                            <div class="stat-value" id="totalCustomers">0</div>
+                            <div class="stat-label">العملاء</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon red"><i class="fas fa-box"></i></div>
+                            <div class="stat-value" id="totalProducts">0</div>
+                            <div class="stat-label">المنتجات</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products -->
+                <div class="page-section" id="products">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>إدارة المنتجات</h3>
+                            <div class="table-actions">
+                                <button class="btn btn-primary" onclick="openProductModal()">
+                                    <i class="fas fa-plus"></i> إضافة منتج
+                                </button>
+                            </div>
+                        </div>
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="ابحث عن منتج..." id="productSearch" onkeyup="searchProducts()">
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>القسم</th>
+                                    <th>السعر</th>
+                                    <th>المخزون</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTable">
+                                <!-- Products loaded by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Orders -->
+                <div class="page-section" id="orders">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>إدارة الطلبات</h3>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>العميل</th>
+                                    <th>المبلغ</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>#ORD-001</strong></td>
+                                    <td>علي حسين</td>
+                                    <td><strong>45,000 د.ع</strong></td>
+                                    <td><span class="status-badge pending">قيد المعالجة</span></td>
+                                    <td>14/06/2026</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Customers -->
+                <div class="page-section" id="customers">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>العملاء</h3>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>العميل</th>
+                                    <th>الهاتف</th>
+                                    <th>الطلبات</th>
+                                    <th>الإجمالي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>علي حسين</td>
+                                    <td>0771xxxxxxx</td>
+                                    <td>5</td>
+                                    <td><strong>125,000 د.ع</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="page-section" id="settings">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>إعدادات المتجر</h3>
+                        </div>
+                        <div class="modal-body" style="padding: 20px 0;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>اسم المتجر</label>
+                                    <input type="text" value="متجر ماريو" id="shopName">
+                                </div>
+                                <div class="form-group">
+                                    <label>رقم الهاتف</label>
+                                    <input type="text" value="07717580595" id="shopPhone">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>وصف المتجر</label>
+                                <textarea rows="4" id="shopDescription">وجهتك الأولى في البصرة لأجود مستلزمات القرطاسية</textarea>
+                            </div>
+                        </div>
+                        <div style="padding: 20px 0; text-align: left;">
+                            <button class="btn btn-primary" onclick="saveSettings()">
+                                <i class="fas fa-save"></i> حفظ الإعدادات
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="productModal" onclick="closeModal(event, 'productModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productModalTitle">إضافة منتج جديد</h2>
+                <button class="modal-close" onclick="closeProductModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>اسم المنتج</label>
+                            <input type="text" placeholder="أدخل اسم المنتج" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>القسم</label>
+                            <select id="productCategory" required>
+                                <option value="">اختر القسم</option>
+                                <option value="pens">أقلام وكتابة</option>
+                                <option value="notebooks">دفاتر وملاحظات</option>
+                                <option value="art">أدوات فنية</option>
+                                <option value="office">أدوات مكتبية</option>
+                                <option value="school">مستلزمات مدرسية</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>السعر (د.ع)</label>
+                            <input type="number" placeholder="أدخل السعر" id="productPrice" required>
+                        </div>
+                        <div class="form-group">
+                            <label>المخزون</label>
+                            <input type="number" placeholder="الكمية المتوفرة" id="productStock" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>رابط الصورة</label>
+                        <input type="text" placeholder="رابط صورة المنتج (اختياري)" id="productImage">
+                    </div>
+                    <div class="form-group">
+                        <label>وصف المنتج</label>
+                        <textarea rows="4" placeholder="أدخل وصف المنتج" id="productDescription"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeProductModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveProduct()">
+                    <i class="fas fa-save"></i> حفظ المنتج
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Load products from localStorage
+        function loadProducts() {
+            const stored = localStorage.getItem('marioProducts');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        // Save products to localStorage
+        function saveProducts(products) {
+            localStorage.setItem('marioProducts', JSON.stringify(products));
+        }
+
+        // Render products table
+        function renderProductsTable() {
+            const products = loadProducts();
+            const tbody = document.getElementById('productsTable');
+            
+            // Update stats
+            document.getElementById('totalProducts').textContent = products.length;
+            
+            if (products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--gray);">لا توجد منتجات. اضغط "إضافة منتج" لإضافة منتج جديد.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = products.map((p, index) => `
+                <tr>
+                    <td>
+                        <div class="product-cell">
+                            <div class="product-img"><i class="fas fa-pen"></i></div>
+                            <div class="product-info">
+                                <h4>${p.name}</h4>
+                                <p>${p.category}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${getCategoryName(p.category)}</td>
+                    <td><strong>${p.price} د.ع</strong></td>
+                    <td>${p.stock || 0}</td>
+                    <td><span class="status-badge active">متوفر</span></td>
+                    <td>
+                        <div class="table-actions-cell">
+                            <button class="action-btn-table edit" onclick="editProduct(${index})" title="تعديل">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn-table delete" onclick="deleteProduct(${index})" title="حذف">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getCategoryName(cat) {
+            const names = {
+                'pens': 'أقلام وكتابة',
+                'notebooks': 'دفاتر وملاحظات',
+                'art': 'أدوات فنية',
+                'office': 'أدوات مكتبية',
+                'school': 'مستلزمات مدرسية'
+            };
+            return names[cat] || cat;
+        }
+
+        // Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageName).classList.add('active');
+            document.querySelectorAll('.sidebar-menu a').forEach(link => link.classList.remove('active'));
+            event.target.closest('a').classList.add('active');
+            
+            const titles = {
+                'dashboard': 'لوحة التحكم',
+                'products': 'المنتجات',
+                'orders': 'الطلبات',
+                'customers': 'العملاء',
+                'settings': 'الإعدادات'
+            };
+            document.getElementById('pageTitle').textContent = titles[pageName];
+            
+            if (pageName === 'products') {
+                renderProductsTable();
+            }
+        }
+
+        // Modal functions
+        function openProductModal() {
+            document.getElementById('productModal').classList.add('active');
+            document.getElementById('productModalTitle').textContent = 'إضافة منتج جديد';
+            document.getElementById('productForm').reset();
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+
+        function closeModal(event, modalId) {
+            if (event.target.id === modalId) {
+                document.getElementById(modalId).classList.remove('active');
+            }
+        }
+
+        // Save product - THIS IS THE KEY FUNCTION
+        function saveProduct() {
+            const name = document.getElementById('productName').value;
+            const price = document.getElementById('productPrice').value;
+            const category = document.getElementById('productCategory').value;
+            const stock = document.getElementById('productStock').value;
+            const image = document.getElementById('productImage').value;
+            
+            if (!name || !price || !category) {
+                showToast('يرجى ملء جميع الحقول المطلوبة', 'error');
+                return;
+            }
+            
+            // Get existing products
+            let products = loadProducts();
+            
+            // Add new product
+            const newProduct = {
+                id: Date.now(),
+                name: name,
+                price: price,
+                category: category,
+                stock: stock || 0,
+                image: image || 'https://images.unsplash.com/photo-1585336261022-680e295ce3fe?w=400',
+                description: document.getElementById('productDescription').value || ''
+            };
+            
+            products.push(newProduct);
+            
+            // Save to localStorage
+            saveProducts(products);
+            
+            closeProductModal();
+            showToast('تم حفظ المنتج بنجاح! افتح المتجر لتراه', 'success');
+            
+            // Refresh table if on products page
+            if (document.getElementById('products').classList.contains('active')) {
+                renderProductsTable();
+            }
+        }
+
+        function editProduct(index) {
+            const products = loadProducts();
+            const product = products[index];
+            if (!product) return;
+            
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productStock').value = product.stock || '';
+            document.getElementById('productImage').value = product.image || '';
+            document.getElementById('productDescription').value = product.description || '';
+            
+            document.getElementById('productModalTitle').textContent = 'تعديل المنتج';
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        function deleteProduct(index) {
+            if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+            
+            let products = loadProducts();
+            products.splice(index, 1);
+            saveProducts(products);
+            
+            renderProductsTable();
+            showToast('تم حذف المنتج', 'success');
+        }
+
+        function searchProducts() {
+            const search = document.getElementById('productSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#productsTable tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(search) ? '' : 'none';
+            });
+        }
+
+        function saveSettings() {
+            showToast('تم حفظ الإعدادات بنجاح!', 'success');
+        }
+
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                showToast('تم تسجيل الخروج', 'info');
+            }
+        }
+
+        // Toast
+        function showToast(message, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            const icons = { success: 'fa-check-circle', error: 'fa-times-circle', info: 'fa-info-circle' };
+            toast.innerHTML = '<i class="fas ' + icons[type] + '"></i><span>' + message + '</span>';
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProductsTable();
+        });
+    </script>
+</body>
+</html>
